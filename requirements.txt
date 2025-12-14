@@ -1,0 +1,16 @@
+
+# Common
+psycopg2-binary
+requests
+python-dotenv
+
+# Web/API for Agent 2 & 3
+fastapi
+uvicorn
+
+# Sentiment for Agent 3
+nltk
+
+# Testing
+pytest
+flake8

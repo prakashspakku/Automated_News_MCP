@@ -1,0 +1,19 @@
+{
+  "Quantum Computing": [
+    {
+      "title": "Quantum breakthrough promises faster optimization",
+      "content": "Researchers report improved efficiency, strong performance, and a breakthrough in combinatorial optimization with quantum algorithms.",
+      "url": "https://example.com/quantum-breakthrough"
+    },
+    {
+      "title": "Quantum startup faces delays amid hardware challenges",
+      "content": "Industry reports note risk and failure to meet timelines, with scrutiny over hardware stability and negative investor sentiment.",
+      "url": "https://example.com/quantum-delays"
+    },
+    {
+      "title": "Neutral overview of quantum error correction",
+      "content": "Balanced article discussing both benefits and limitations without strong positive or negative signals.",
+      "url": "https://example.com/quantum-qec"
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: db
+    environment:
+      POSTGRES_DB: triage_db
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d triage_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - triage_net
+
+  agent2:
+    build:
+      context: ./agents/agent_2_retriever
+    container_name: agent2
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NEWS_TOPIC: "Quantum Computing"
+    volumes:
+      - ./data:/app/data:ro
+      - ./config:/app/config:ro
+    ports:
+      - "8000:8000"
+    networks:
+      - triage_net
+
+  agent3:
+    build:
+      context: ./agents/agent_3_analyst
+    container_name: agent3
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      HIGH_PRIORITY_THRESHOLD: "0.5"
+    volumes:
+      - ./config:/app/config:ro
+    ports:
+      - "8001:8001"
+    networks:
+      - triage_net
+
+  orchestrator:
+    build:
+      context: ./agents/agent_1_orchestrator
+    container_name: orchestrator
+    depends_on:
+      db:
+        condition: service_healthy
+      agent2:
+        condition: service_started
+      agent3:
+        condition: service_started
+    environment:
+      DB_HOST: "db"
+      DB_NAME: "triage_db"
+      DB_USER: "user"
+      DB_PASS: "password"
+      DB_PORT: "5432"
+      RUN_INTERVAL_SECS: "10"
+      STOP_AFTER_CYCLES: "3"
+      RETRIEVER_URL: "http://agent2:8000"
+      ANALYST_URL: "http://agent3:8001"
+      NEWS_TOPIC: "Quantum Computing"
+      HIGH_PRIORITY_THRESHOLD: "0.5"
+    volumes:
+      - ./config:/app/config:ro
+    networks:
+      - triage_net
+
+networks:
+  triage_net:
+
+volumes:
+  pgdata:
